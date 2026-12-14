@@ -10,7 +10,7 @@ if [ -n "$(git status --porcelain)" ]; then
   echo 'The working tree has changes. Commit or save them before updating.' >&2
   exit 1
 fi
-git fetch origin main
+git fetch upstream main
 git rebase FETCH_HEAD
 cd panalume/app
 npm ci

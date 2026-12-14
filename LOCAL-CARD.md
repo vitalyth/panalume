@@ -1,8 +1,8 @@
 # Selected lights card: local maintenance
 
-This checkout tracks the upstream `leacho73/panalume` project in `origin` and
-keeps the custom card on the `custom/selected-lights` branch. It is a local Git
-branch, not a GitHub fork.
+This checkout uses the `vitalyth/panalume` fork as `origin` and tracks the
+original `leacho73/panalume` project as `upstream`. The custom card is kept on
+the `custom/selected-lights` branch.
 
 The Home Assistant add-on remains registered with its original upstream
 repository and can receive its normal updates. The running 0.44.1 image is a
