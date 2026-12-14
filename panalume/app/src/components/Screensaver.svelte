@@ -83,7 +83,10 @@
         {/if}
         <div class="status" aria-label="Home status">
           <span class:active={status.lightsOn > 0}><Icon icon="mdi:lightbulb-outline" size="1.1em" /> {status.lightsOn == null ? 'Lights unknown' : `${status.lightsOn} lights on`}</span>
-          <span class:alert={status.doorStatus === 'open'}><Icon icon="mdi:door" size="1.1em" /> {status.doorStatus === 'open' ? 'Door open' : status.doorStatus === 'closed' ? 'Doors closed' : 'Door status unknown'}</span>
+          {#if status.frontLockState}
+            <span class:alert={status.frontLockState === 'unlocked'}><Icon icon={status.frontLockState === 'unlocked' ? 'mdi:lock-open-variant-outline' : 'mdi:lock-outline'} size="1.1em" /> Front door: {status.frontLockState === 'unlocked' ? 'Unlocked' : status.frontLockState === 'locked' ? 'Locked' : 'Lock status unknown'}</span>
+          {/if}
+          <span class:alert={status.doorStatus === 'open'}><Icon icon="mdi:door" size="1.1em" /> {status.doorStatus === 'open' ? (status.garageOnly ? 'Garage door open' : 'Door open') : status.doorStatus === 'closed' ? (status.garageOnly ? 'Garage door closed' : 'Monitored doors closed') : 'Door status unknown'}</span>
         </div>
       </div>
     </div>

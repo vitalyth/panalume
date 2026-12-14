@@ -6,6 +6,11 @@ test('reports lights and open doors without treating an unlocked lock as an open
  const all = [e('light.a','on'), e('light.b','off'), e('lock.door','unlocked'), e('binary_sensor.garage','off',{device_class:'garage_door'})];
  assert.equal(saverStatus(all,true).lightsOn,1);
  assert.equal(saverStatus(all,true).doorStatus,'closed');
+ assert.equal(saverStatus(all,true).garageOnly,true);
+ const withFront = saverStatus([...all,e('lock.front_door','unlocked',{door_open:false})],true);
+ assert.equal(withFront.frontDoorUnknown,true);
+ assert.equal(withFront.frontLockState,'unlocked');
+ assert.equal(saverStatus(all,false).frontLockState,null);
  all[3].state='on'; assert.equal(saverStatus(all,true).doorStatus,'open');
  all[3].state='unavailable'; assert.equal(saverStatus(all,true).doorStatus,'unknown');
  assert.equal(saverStatus(all,false).lightsOn,null);
