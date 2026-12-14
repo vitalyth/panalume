@@ -6,11 +6,11 @@ export function lightsCurrentlyOn(ids, getState) {
   return selectedLights(ids).filter((id) => getState(id)?.state === 'on');
 }
 
-// Keep the complete native light card inside the space provided by its parent.
+// Resize the frame, retaining the native content size and enough room for its controls.
 export function fitLightTile(width, availableHeight, layout, themeScale = 100) {
   const naturalHeight = layout ? 90 : 170;
   if (width <= 0 || availableHeight <= 0) return { height: 0, scale: 100 };
-  const height = Math.min(naturalHeight, availableHeight);
-  const scale = Math.min(1, width / 220, height / naturalHeight);
-  return { height, scale: 100 * scale / (Math.max(1, themeScale) / 100) };
+  const minHeight = layout ? 90 : 130;
+  const height = Math.max(minHeight, Math.min(naturalHeight, availableHeight));
+  return { height, scale: 10000 / Math.max(1, themeScale) };
 }
