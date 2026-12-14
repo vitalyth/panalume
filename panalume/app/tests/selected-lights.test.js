@@ -13,6 +13,7 @@ test('nested light preserves content size while the frame resizes', () => {
   assert.deepEqual(fitLightTile(110, 170, '', 100), { height: 170, scale: 100 });
   assert.deepEqual(fitLightTile(220, 85, '', 200), { height: 130, scale: 50 });
   assert.equal(fitLightTile(0, 100, '', 100).height, 0);
+  assert.equal(fitLightTile(220, 70, 'icon', 100, 'below').height, 110);
 });
 
 test('bulk off targets only selected lights that report on', () => {

@@ -13,10 +13,16 @@
       { key: 'entities', label: 'Lights', type: 'entities', domain: 'light', names: true, hint: 'All lights are selected when the card is added. Remove or add lights here; All off only affects these lights.' },
       { key: 'only_on', label: 'Show only lights that are on', type: 'bool', hint: 'When disabled, every selected light is shown.' },
       { key: 'tile_width', label: 'Light tile width (px)', type: 'number', hint: 'Minimum width of each light tile. Tiles expand to fill the row and fit narrow screens.' },
+      { key: 'scroll_direction', label: 'Scroll direction', type: 'select', options: [
+        { value: 'vertical', label: 'Vertical' }, { value: 'horizontal', label: 'Horizontal' },
+      ], hint: 'Horizontal displays the lights in a single scrollable row.' },
       { key: 'light_layout', label: 'Light card layout', type: 'select', options: [
         { value: '', label: 'Full light card' }, { value: 'horizontal', label: 'Horizontal' },
         { value: 'vertical', label: 'Vertical' }, { value: 'icon', label: 'Icon' },
       ] },
+      { key: 'icon_name', label: 'Name with the Icon layout', type: 'select', options: [
+        { value: '', label: 'Hidden' }, { value: 'below', label: 'Below the icon' }, { value: 'above', label: 'Above the icon' },
+      ], hint: 'Applies when the light card layout is Icon.' },
     ],
   };
 </script>
@@ -55,9 +61,9 @@
     <div class="heading"><span class="title">{t(props.title) || 'Lights'}</span><span class="count">{on.length} on</span></div>
     <button class="all" type="button" data-stop disabled={!on.length || editing} onclick={allOff} aria-label="Turn off selected lights" title="Turn off selected lights"><Icon icon="mdi:lightbulb-group-off-outline" size="1.25em" /><span>All off</span></button>
   </div>
-  <div class="tiles" style:--tile-width={`${tileWidth}px`} bind:clientHeight={availableHeight}>
+  <div class="tiles" class:horizontal={props.scroll_direction === 'horizontal'} style:--tile-width={`${tileWidth}px`} bind:clientHeight={availableHeight}>
     {#each visible as { id } (id)}
-      <SelectedLightTile {id} parentId={card?.id || 'lights'} {availableHeight} layout={props.light_layout || ''} name={props.names?.[id] || ''} {editing} />
+      <SelectedLightTile {id} parentId={card?.id || 'lights'} {availableHeight} layout={props.light_layout || ''} iconName={props.icon_name || ''} name={props.names?.[id] || ''} {editing} />
     {/each}
     {#if !ids.length}<div class="empty">Choose lights in the card settings.</div>{:else if !visible.length}<div class="empty">No lights on</div>{/if}
   </div>
@@ -73,5 +79,6 @@
   button:disabled { cursor: default; opacity: .45; }
   .all { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.09); white-space: nowrap; }
   .tiles { flex: 1; display: grid; grid-template-columns: repeat(auto-fill,minmax(min(var(--tile-width),100%),1fr)); grid-auto-rows: min-content; align-content: start; gap: 8px; overflow: auto; min-height: 0; }
+  .tiles.horizontal { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(var(--tile-width),100%); grid-auto-rows: min-content; justify-content: start; }
   .empty { padding: 8px 0; color: var(--muted); font-size: .85em; }
 </style>
