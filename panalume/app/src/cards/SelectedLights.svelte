@@ -28,6 +28,7 @@
   import { changed } from '../lib/config.svelte.js';
   import { selectedLights, lightsCurrentlyOn } from '../lib/selected-lights.js';
   let { props, card, editing = false } = $props();
+  let availableHeight = $state(0);
   $effect(() => {
     if (!props.initial_lights_pending) return;
     const initial = [...states.keys()].filter((id) => id.startsWith('light.')).sort();
@@ -52,9 +53,9 @@
     <div class="heading"><span class="title">{t(props.title) || 'Lights'}</span><span class="count">{on.length} on</span></div>
     <button class="all" type="button" data-stop disabled={!on.length || editing} onclick={allOff} aria-label="Turn off selected lights" title="Turn off selected lights"><Icon icon="mdi:lightbulb-group-off-outline" size="1.25em" /><span>All off</span></button>
   </div>
-  <div class="tiles">
+  <div class="tiles" bind:clientHeight={availableHeight}>
     {#each visible as { id } (id)}
-      <SelectedLightTile {id} parentId={card?.id || 'lights'} layout={props.light_layout || ''} name={props.names?.[id] || ''} {editing} />
+      <SelectedLightTile {id} parentId={card?.id || 'lights'} {availableHeight} layout={props.light_layout || ''} name={props.names?.[id] || ''} {editing} />
     {/each}
     {#if !ids.length}<div class="empty">Choose lights in the card settings.</div>{:else if !visible.length}<div class="empty">No lights on</div>{/if}
   </div>
@@ -69,6 +70,6 @@
   button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   button:disabled { cursor: default; opacity: .45; }
   .all { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.09); white-space: nowrap; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(220px,100%),1fr)); grid-auto-rows: min-content; gap: 8px; overflow: auto; min-height: 0; }
+  .tiles { flex: 1; display: grid; grid-template-columns: repeat(auto-fill,minmax(min(220px,100%),1fr)); grid-auto-rows: min-content; align-content: start; gap: 8px; overflow: auto; min-height: 0; }
   .empty { padding: 8px 0; color: var(--muted); font-size: .85em; }
 </style>

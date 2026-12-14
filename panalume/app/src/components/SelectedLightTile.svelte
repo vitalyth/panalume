@@ -1,17 +1,20 @@
 <script>
   import CardFrame from './CardFrame.svelte';
-  let { id, parentId, layout = '', name = '', editing = false } = $props();
+  import { app } from '../lib/config.svelte.js';
+  import { fitLightTile } from '../lib/selected-lights.js';
+  let { id, parentId, availableHeight = 0, layout = '', name = '', editing = false } = $props();
   let width = $state(0);
-  const height = $derived(layout === '' ? 170 : 90);
+  const fit = $derived(fitLightTile(width, availableHeight, layout, Number(app.config.theme.cardScale) || 100));
   const lightCard = $derived({
     id: `${parentId}-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`,
     type: 'light',
     props: { entity: id, name, layout },
+    style: { scale: fit.scale },
   });
 </script>
 
-<div class="nested-light" style:height={`${height}px`} bind:clientWidth={width}>
-  {#if width > 0}<CardFrame card={lightCard} w={width} h={height} {editing} />{/if}
+<div class="nested-light" style:height={`${fit.height}px`} bind:clientWidth={width}>
+  {#if width > 0 && fit.height > 0}<CardFrame card={lightCard} w={width} h={fit.height} {editing} />{/if}
 </div>
 
 <style>
