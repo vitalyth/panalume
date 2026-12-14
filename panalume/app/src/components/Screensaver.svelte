@@ -36,6 +36,8 @@
 
   let now = $state(new Date());
   let spot = $state({ x: 50, y: 50 });
+  let clockHeight = $state(0);
+  let clockWidth = $state(0);
   $effect(() => {
     if (!on) return;
     const tick = () => {
@@ -62,7 +64,19 @@
     {#if L.saver_photos}
       <div class="pf"><PhotoFrame props={{ folder: L.saver_photos, subfolders: true, interval: 20, order: 'shuffle', fit: 'cover', zoom: true }} /></div>
     {/if}
-    <div class="clk" style:left="{spot.x}%" style:top="{spot.y}%">
+    {#if status.climates.length}
+      <div class="thermostats" aria-label="Active thermostats">
+        {#each status.climates as climate (climate.entity_id)}
+          <div class="dial" class:cooling={climate.attributes.hvac_action === 'cooling'} title={climate.attributes.friendly_name || 'Thermostat'}>
+            <span class="dial-action">{climate.attributes.hvac_action}</span>
+            <span class="dial-temp">{climate.attributes.temperature ?? climate.attributes.current_temperature ?? '—'}°</span>
+            {#if climate.attributes.current_temperature != null}<span class="dial-current">Now {climate.attributes.current_temperature}°</span>{/if}
+          </div>
+        {/each}
+      </div>
+    {/if}
+    <div class="clock-area" class:with-thermostats={status.climates.length > 0}>
+      <div class="clk" bind:clientHeight={clockHeight} bind:clientWidth={clockWidth} style:left={`clamp(${clockWidth / 2}px, ${spot.x}%, calc(100% - ${clockWidth / 2}px))`} style:top={`clamp(${clockHeight / 2}px, ${spot.y}%, calc(100% - ${clockHeight / 2}px))`}>
         {#if !L.saver_photos || !L.saver_no_clock}
           <div class="time">{time}{#if ampm}<small>{ampm}</small>{/if}</div>
           <div class="date">{date}</div>
@@ -70,17 +84,23 @@
         <div class="status" aria-label="Home status">
           <span class:active={status.lightsOn > 0}><Icon icon="mdi:lightbulb-outline" size="1.1em" /> {status.lightsOn == null ? 'Lights unknown' : `${status.lightsOn} lights on`}</span>
           <span class:alert={status.doorStatus === 'open'}><Icon icon="mdi:door" size="1.1em" /> {status.doorStatus === 'open' ? 'Door open' : status.doorStatus === 'closed' ? 'Doors closed' : 'Door status unknown'}</span>
-          {#each status.climates as climate (climate.entity_id)}
-            <span class="climate"><Icon icon={climate.attributes.hvac_action === 'cooling' ? 'mdi:snowflake' : 'mdi:fire'} size="1.1em" /> {climate.attributes.friendly_name || 'Thermostat'} · {climate.attributes.hvac_action}{#if climate.attributes.current_temperature != null} · {climate.attributes.current_temperature}°{/if}</span>
-          {/each}
         </div>
       </div>
+    </div>
   </div>
 {/if}
 
 <style>
   .saver { position: fixed; inset: 0; z-index: 980; background: #000; color: rgba(255,255,255,.55); cursor: none; animation: fade 1.2s ease; touch-action: none; }
   .pf { position: absolute; inset: 0; }
+  .clock-area { position: absolute; inset: 0; overflow: hidden; }
+  .clock-area.with-thermostats { top: calc(clamp(72px, 12vmin, 130px) + 24px); }
+  .thermostats { position: absolute; top: 12px; right: 12px; max-width: calc(100% - 24px); display: flex; gap: 8px; overflow: auto; pointer-events: none; }
+  .dial { box-sizing: border-box; flex: none; width: clamp(72px, 12vmin, 130px); aspect-ratio: 1; border: 3px solid rgba(255,145,76,.65); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ffab79; background: rgba(28,16,11,.72); }
+  .dial.cooling { color: #88c8ff; border-color: rgba(116,192,255,.7); background: rgba(10,22,32,.72); }
+  .dial-action { font-size: clamp(9px, 1vmin, 12px); text-transform: uppercase; letter-spacing: .04em; }
+  .dial-temp { font-size: clamp(23px, 4vmin, 42px); line-height: 1.1; font-weight: 400; }
+  .dial-current { font-size: clamp(9px, 1vmin, 12px); color: rgba(255,255,255,.7); }
   .clk { position: absolute; transform: translate(-50%, -50%); text-align: center; transition: left 2s ease, top 2s ease; pointer-events: none; }
   .photos .clk { left: auto !important; top: auto !important; right: 4vw; bottom: 5vh; transform: none; text-align: right; color: rgba(255,255,255,.9); text-shadow: 0 2px 12px rgba(0,0,0,.6); }
   .time { font-size: clamp(64px, 14vw, 200px); font-weight: 200; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -90,7 +110,7 @@
   .date { font-size: clamp(16px, 2vw, 28px); margin-top: 8px; opacity: .8; }
   .status { display: flex; flex-wrap: wrap; justify-content: center; gap: .45em 1em; margin-top: 16px; font-size: clamp(12px, 1.25vw, 18px); }
   .status span { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
-  .status .active { color: #ffc861; } .status .alert { color: #ff8a72; } .status .climate { color: #ffab79; }
+  .status .active { color: #ffc861; } .status .alert { color: #ff8a72; }
   .photos .status { justify-content: flex-end; }
   @keyframes fade { from { opacity: 0; } }
 </style>
