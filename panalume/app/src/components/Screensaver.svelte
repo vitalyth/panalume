@@ -8,6 +8,10 @@
   import { app } from '../lib/config.svelte.js';
   import { param } from '../lib/params.js';
   import { attention } from '../lib/notify.svelte.js';
+  import Icon from './Icon.svelte';
+  import { states, conn } from '../lib/ha.svelte.js';
+  import { saverStatus } from '../lib/saver-status.js';
+  const status = $derived(saverStatus(states.values(), conn.connected));
 
   const saverParam = Number(param('saver'));
   const L = $derived(app.config?.layouts[app.device] || {});
@@ -58,12 +62,19 @@
     {#if L.saver_photos}
       <div class="pf"><PhotoFrame props={{ folder: L.saver_photos, subfolders: true, interval: 20, order: 'shuffle', fit: 'cover', zoom: true }} /></div>
     {/if}
-    {#if !L.saver_photos || !L.saver_no_clock}
-      <div class="clk" style:left="{spot.x}%" style:top="{spot.y}%">
-        <div class="time">{time}{#if ampm}<small>{ampm}</small>{/if}</div>
-        <div class="date">{date}</div>
+    <div class="clk" style:left="{spot.x}%" style:top="{spot.y}%">
+        {#if !L.saver_photos || !L.saver_no_clock}
+          <div class="time">{time}{#if ampm}<small>{ampm}</small>{/if}</div>
+          <div class="date">{date}</div>
+        {/if}
+        <div class="status" aria-label="Home status">
+          <span class:active={status.lightsOn > 0}><Icon icon="mdi:lightbulb-outline" size="1.1em" /> {status.lightsOn == null ? 'Lights unknown' : `${status.lightsOn} lights on`}</span>
+          <span class:alert={status.doorStatus === 'open'}><Icon icon="mdi:door" size="1.1em" /> {status.doorStatus === 'open' ? 'Door open' : status.doorStatus === 'closed' ? 'Doors closed' : 'Door status unknown'}</span>
+          {#each status.climates as climate (climate.entity_id)}
+            <span class="climate"><Icon icon={climate.attributes.hvac_action === 'cooling' ? 'mdi:snowflake' : 'mdi:fire'} size="1.1em" /> {climate.attributes.friendly_name || 'Thermostat'} · {climate.attributes.hvac_action}{#if climate.attributes.current_temperature != null} · {climate.attributes.current_temperature}°{/if}</span>
+          {/each}
+        </div>
       </div>
-    {/if}
   </div>
 {/if}
 
@@ -77,5 +88,9 @@
   .time small { font-size: .3em; font-weight: 300; margin-left: .25em; letter-spacing: 0; }
   .photos .time { font-size: clamp(44px, 7vw, 110px); }
   .date { font-size: clamp(16px, 2vw, 28px); margin-top: 8px; opacity: .8; }
+  .status { display: flex; flex-wrap: wrap; justify-content: center; gap: .45em 1em; margin-top: 16px; font-size: clamp(12px, 1.25vw, 18px); }
+  .status span { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
+  .status .active { color: #ffc861; } .status .alert { color: #ff8a72; } .status .climate { color: #ffab79; }
+  .photos .status { justify-content: flex-end; }
   @keyframes fade { from { opacity: 0; } }
 </style>
