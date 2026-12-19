@@ -642,6 +642,7 @@ export function changeType(card, type, meta) {
   const keep = Object.fromEntries(['entity', 'name', 'icon'].filter((k) => card.props[k] != null && card.props[k] !== '' && meta.fields?.some((f) => f.key === k)).map((k) => [k, card.props[k]]));
   card.type = type;
   card.props = { ...structuredClone(meta.defaults || {}), ...keep };
+  if (type === 'camera-events') card.event_action ??= {};
   changed();
 }
 
