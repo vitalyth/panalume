@@ -419,7 +419,7 @@
               {#if card.event_action.source}
                 <Field obj={card.event_action} f={{ key: 'action', label: 'When event occurs', type: 'select', options: [{ value: '', label: 'Open camera' }, { value: 'more-info', label: 'Show camera details' }, { value: 'navigate', label: 'Open view' }] }} />
                 {#if card.event_action.action === 'navigate'}<Field obj={card.event_action} f={{ key: 'view', label: 'View', type: 'select', options: app.config.views.map((v) => ({ value: v.id, label: viewName(v) })) }} />{/if}
-                {#if !card.event_action.action || card.event_action.action === 'fullscreen'}<Field obj={card.event_action} f={{ key: 'seconds', label: 'Close camera after seconds (0 = manual)', type: 'number', hint: 'The detection image appears alongside the live camera when provided.' }} />{/if}
+                {#if !card.event_action.action || card.event_action.action === 'fullscreen'}<Field obj={card.event_action} f={{ key: 'seconds', label: 'Close after no activity (seconds; 0 = manual)', type: 'number', hint: 'Default: 120 seconds. Each new event restarts the timer. A motion sensor keeps it open until motion clears. The event image is shown when available.' }} />{/if}
               {/if}
             </div>
           {/if}

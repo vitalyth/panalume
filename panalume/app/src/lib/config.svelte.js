@@ -250,7 +250,7 @@ function normalise(c) {
   c.tap ??= {};
   c.hold ??= {};
   c.double_tap ??= {};
-  if (c.type === 'camera-events') c.event_action ??= {};
+  if (c.type === 'camera-events') { c.event_action ??= {}; c.event_action.seconds ??= 120; }
   // Cameras imported from ha-fusion were saved as "more-info"; they now open full screen.
   if (c.type === 'camera' && c.tap.action === 'more-info' && !c.tap.entity) delete c.tap.action;
   return c;
@@ -642,7 +642,7 @@ export function changeType(card, type, meta) {
   const keep = Object.fromEntries(['entity', 'name', 'icon'].filter((k) => card.props[k] != null && card.props[k] !== '' && meta.fields?.some((f) => f.key === k)).map((k) => [k, card.props[k]]));
   card.type = type;
   card.props = { ...structuredClone(meta.defaults || {}), ...keep };
-  if (type === 'camera-events') card.event_action ??= {};
+  if (type === 'camera-events') { card.event_action ??= {}; card.event_action.seconds ??= 120; }
   changed();
 }
 

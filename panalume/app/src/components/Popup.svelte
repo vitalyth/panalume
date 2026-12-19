@@ -18,14 +18,17 @@
   };
   $effect(() => {
     const popup = app.popup;
-    if (!popup?.eventCamera || !popup.seconds) return;
-    const timer = setTimeout(() => { if (app.popup === popup) close(); }, popup.seconds * 1000);
+    if (!popup?.eventCamera || !popup.seconds || popup.motionActive) return;
+    // Reading activityAt makes each new event restart the countdown.
+    const activityAt = popup.activityAt;
+    const remaining = Math.max(0, popup.seconds * 1000 - (Date.now() - activityAt));
+    const timer = setTimeout(() => { if (app.popup === popup) close(); }, remaining);
     return () => clearTimeout(timer);
   });
   // Close by itself after this device's "Close pop-ups after" seconds without a touch.
   $effect(() => {
     const secs = Math.max(0, Number(app.config?.layouts[app.device]?.popup_secs) || 0);
-    if (!app.popup || !secs || app.editing) return;
+    if (!app.popup || app.popup.eventCamera || !secs || app.editing) return;
     let timer;
     const arm = () => { clearTimeout(timer); timer = setTimeout(close, secs * 1000); };
     arm();
