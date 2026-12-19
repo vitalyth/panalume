@@ -24,12 +24,23 @@ test('follows only the verified Wyze storage redirect', async () => {
     calls++;
     if (calls === 1) return new Response(null, { status: 301, headers: { Location: destination } });
     assert.equal(value, destination);
-    return new Response(Buffer.from([255, 216]), { headers: { 'Content-Type': 'image/jpeg' } });
+    return new Response(Buffer.from([255, 216, 255]), { headers: { 'Content-Type': 'image/jpeg' } });
   });
-  assert.equal(calls, 2); assert.equal(image.bytes.length, 2);
+  assert.equal(calls, 2); assert.equal(image.bytes.length, 3);
   for (const bad of ['http://cp2usw2.blob.core.windows.net/x', 'https://example.com/x', 'https://cp2usw2.blob.core.windows.net.evil.test/x']) {
     let count = 0;
     await assert.rejects(fetchWyzeEventImage(url, async () => { count++; return new Response(null, { status: 302, headers: { Location: bad } }); }));
     assert.equal(count, 1);
   }
+});
+
+test('accepts JPEG delivered as octet-stream from the second verified storage host', async () => {
+  let calls = 0;
+  const result = await fetchWyzeEventImage(url, async () => {
+    if (++calls === 1) return new Response(null, { status: 301, headers: { Location: 'https://cp3usw2.blob.core.windows.net/test/image' } });
+    return new Response(Buffer.from([255, 216, 255, 217]), { headers: { 'Content-Type': 'application/octet-stream' } });
+  });
+  assert.equal(result.type, 'image/jpeg');
+  await assert.rejects(fetchWyzeEventImage(url, async () => new Response('not-image', { headers: { 'Content-Type': 'application/octet-stream' } })));
+  await assert.rejects(fetchWyzeEventImage(url, async () => new Response('not-image', { headers: { 'Content-Type': 'image/jpeg' } })));
 });
