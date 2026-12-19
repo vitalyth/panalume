@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
 import * as mdi from '@mdi/js';
 import { fusionDashboard } from './fusion.js';
+import { fetchWyzeEventImage } from './wyze-event-image.js';
 
 const PORT = Number(process.env.PORT || 8099);
 const SUP = process.env.SUPERVISOR_TOKEN;
@@ -153,6 +154,21 @@ const server = http.createServer(async (req, res) => {
     if (LOGIN && p.endsWith('/api/logout') && req.method === 'POST') {
       res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': 'panalume=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });
       return res.end('{"ok":true}');
+    }
+    if (p === '/api/wyze-event-image' && req.method === 'POST') {
+      let body = ''; let size = 0;
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > 16000) return send(res, 413, '{"error":"Request too large"}');
+        body += chunk.toString('utf8');
+      }
+      let requested;
+      try { requested = JSON.parse(body).url; } catch { return send(res, 400, '{"error":"Invalid request"}'); }
+      try {
+        const image = await fetchWyzeEventImage(requested);
+        res.writeHead(200, { 'Content-Type': image.type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+        return res.end(image.bytes);
+      } catch { return send(res, 502, '{"error":"Event image unavailable"}'); }
     }
     if (p === '/api/config') {
       if (req.method === 'GET') return send(res, 200, fs.existsSync(CONFIG) ? fs.readFileSync(CONFIG) : 'null');

@@ -7,6 +7,23 @@
   import Camera from '../cards/Camera.svelte';
   import MapCard from '../cards/Map.svelte';
   let vw = $state(0), vh = $state(0);
+  let imageSrc = $state('');
+  let imageFailed = $state(false);
+  $effect(() => {
+    const raw = app.popup?.eventCamera ? app.popup.image : '';
+    imageSrc = ''; imageFailed = false;
+    if (!raw) return;
+    let host;
+    try { host = new URL(raw).hostname; } catch { imageFailed = true; return; }
+    if (host !== 'prod-sight-safe-auth.wyze.com') { imageSrc = raw; return; }
+    const controller = new AbortController();
+    let blobUrl = '';
+    fetch('api/wyze-event-image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: raw }), signal: controller.signal })
+      .then((r) => { if (!r.ok) throw new Error('unavailable'); return r.blob(); })
+      .then((blob) => { if (!controller.signal.aborted) { blobUrl = URL.createObjectURL(blob); imageSrc = blobUrl; } })
+      .catch(() => { if (!controller.signal.aborted) imageFailed = true; });
+    return () => { controller.abort(); if (blobUrl) URL.revokeObjectURL(blobUrl); };
+  });
   const close = () => (app.popup = null);
   // On phones the click from the tap that opened the pop-up arrives a moment later and lands
   // on whatever is now under the finger (the backdrop, or a control inside the pop-up), which
@@ -44,7 +61,7 @@
   <div class="full" role="dialog" aria-modal="true" bind:clientWidth={vw} bind:clientHeight={vh}>
     <div class="camera-content" class:with-image={!!app.popup.eventCamera}>
       <div class="live"><Camera props={{ entity: app.popup.camera, name: app.popup.name, mode: 'live', fit: 'contain', show_name: true, sound: true, zoom: true, full: true }} w={vw} h={vh} /></div>
-      {#if app.popup.eventCamera}<aside class="event-image"><div>Detection{#if app.popup.eventAt} · {new Date(app.popup.eventAt).toLocaleTimeString()}{/if}</div>{#if app.popup.image}<img src={app.popup.image} alt="Detection event" referrerpolicy="no-referrer" />{:else}<div class="no-image">Event image unavailable</div>{/if}</aside>{/if}
+      {#if app.popup.eventCamera}<aside class="event-image"><div>Detection{#if app.popup.eventAt} · {new Date(app.popup.eventAt).toLocaleTimeString()}{/if}</div>{#if imageSrc}<img src={imageSrc} alt="Detection event" referrerpolicy="no-referrer" onerror={() => { imageSrc = ''; imageFailed = true; }} />{:else if app.popup.image && !imageFailed}<div class="no-image">Loading event image…</div>{:else}<div class="no-image">Event image unavailable</div>{/if}</aside>{/if}
     </div>
     <button class="x" onclick={close} aria-label="Close"><Icon icon="mdi:close" size="1.5em" /></button>
   </div>
