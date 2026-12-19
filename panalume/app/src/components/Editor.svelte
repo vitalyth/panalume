@@ -14,7 +14,7 @@
   const screenOpts = $state({ home: screenHome(), device: screenDevice(), hidden: screenHidden(), name: screenName() });
 
   import { fromFusion } from '../lib/fusion.js';
-  import { toast } from '../lib/ha.svelte.js';
+  import { toast, send, states } from '../lib/ha.svelte.js';
   import { devices, switchDevice } from '../lib/device.js';
   let { side = 'right', width = 360 } = $props(); // which edge it's docked to (App.svelte decides)
   let importing = $state(false);
@@ -60,6 +60,28 @@
   }
   let addTo = $state('main');
   let section = $state('content');
+  let cameraEventOptions = $state([]);
+  $effect(() => {
+    const id = card?.type === 'camera-events' && section === 'actions' ? card.props?.entity : null;
+    cameraEventOptions = [];
+    if (!id) return;
+    let current = true;
+    const options = [{ value: '', label: 'Disabled' }];
+    if (/^camera\.wyzeapi_[0-9a-f]+$/i.test(id)) options.push({ value: 'wyze', label: 'Wyze camera event (any detection)' });
+    send({ type: 'config/entity_registry/list_for_display' }).then((reg) => {
+      const entities = reg?.entities || [];
+      const device = entities.find((e) => e.ei === id)?.di;
+      for (const e of entities.filter((e) => device && e.di === device && (e.ei.startsWith('event.') || e.ei.startsWith('binary_sensor.')))) {
+        const state = states.get(e.ei);
+        if (e.ei.startsWith('event.')) {
+          const types = state?.attributes?.event_types || [];
+          for (const type of types) options.push({ value: `event:${e.ei}:${type}`, label: `${state?.attributes?.friendly_name || e.ei} · ${type}` });
+        } else if (['motion', 'occupancy', 'person'].includes(state?.attributes?.device_class)) options.push({ value: `binary:${e.ei}`, label: `${state?.attributes?.friendly_name || e.ei} · detected` });
+      }
+      if (current) cameraEventOptions = options;
+    }).catch(() => { if (current) cameraEventOptions = options; });
+    return () => { current = false; };
+  });
 
   const STYLE = [
     { key: 'background', label: 'Background', type: 'color', placeholder: 'rgba(...) / gradient / template' },
@@ -389,6 +411,18 @@
           <div class="fields">{#each actFields(card.hold) as f (f.key)}<Field obj={card.hold} {f} />{/each}</div>
           <h4>Double tap</h4>
           {#if card.double_tap}<div class="fields">{#each dblFields(card.double_tap) as f (f.key)}<Field obj={card.double_tap} {f} />{/each}</div>{/if}
+          {#if card.type === 'camera-events' && card.event_action}
+            <h4>Camera event</h4>
+            <div class="fields">
+              <Field obj={card.event_action} f={{ key: 'source', label: 'Event', type: 'select', options: cameraEventOptions, hint: 'Events reported by this camera. Wyze events may include motion, person or other detections.' }} onset={(value) => { card.event_action.source = value; card.event_action.camera = card.props.entity; changed(); }} />
+              {#if card.event_action.source && card.event_action.camera !== card.props.entity}<p>Camera changed. Select its event again to enable this action.</p>{/if}
+              {#if card.event_action.source}
+                <Field obj={card.event_action} f={{ key: 'action', label: 'When event occurs', type: 'select', options: [{ value: '', label: 'Open camera' }, { value: 'more-info', label: 'Show camera details' }, { value: 'navigate', label: 'Open view' }] }} />
+                {#if card.event_action.action === 'navigate'}<Field obj={card.event_action} f={{ key: 'view', label: 'View', type: 'select', options: app.config.views.map((v) => ({ value: v.id, label: viewName(v) })) }} />{/if}
+                {#if !card.event_action.action || card.event_action.action === 'fullscreen'}<Field obj={card.event_action} f={{ key: 'seconds', label: 'Close camera after seconds (0 = manual)', type: 'number', hint: 'The detection image appears alongside the live camera when provided.' }} />{/if}
+              {/if}
+            </div>
+          {/if}
           <Field obj={card} f={{ key: 'popupHeight', label: 'Height when shown inside a pop-up', type: 'number' }} />
         {:else}
           <div class="grid4">

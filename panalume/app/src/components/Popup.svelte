@@ -16,6 +16,12 @@
   const ghost = (e) => {
     if (app.popup && performance.now() - openedAt < 400) { e.stopPropagation(); e.preventDefault(); }
   };
+  $effect(() => {
+    const popup = app.popup;
+    if (!popup?.eventCamera || !popup.seconds) return;
+    const timer = setTimeout(() => { if (app.popup === popup) close(); }, popup.seconds * 1000);
+    return () => clearTimeout(timer);
+  });
   // Close by itself after this device's "Close pop-ups after" seconds without a touch.
   $effect(() => {
     const secs = Math.max(0, Number(app.config?.layouts[app.device]?.popup_secs) || 0);
@@ -33,7 +39,10 @@
 
 {#if app.popup?.camera}
   <div class="full" role="dialog" aria-modal="true" bind:clientWidth={vw} bind:clientHeight={vh}>
-    <Camera props={{ entity: app.popup.camera, name: app.popup.name, mode: 'live', fit: 'contain', show_name: true, sound: true, zoom: true, full: true }} w={vw} h={vh} />
+    <div class="camera-content" class:with-image={!!app.popup.eventCamera}>
+      <div class="live"><Camera props={{ entity: app.popup.camera, name: app.popup.name, mode: 'live', fit: 'contain', show_name: true, sound: true, zoom: true, full: true }} w={vw} h={vh} /></div>
+      {#if app.popup.eventCamera}<aside class="event-image"><div>Detection{#if app.popup.eventAt} · {new Date(app.popup.eventAt).toLocaleTimeString()}{/if}</div>{#if app.popup.image}<img src={app.popup.image} alt="Detection event" referrerpolicy="no-referrer" />{:else}<div class="no-image">Event image unavailable</div>{/if}</aside>{/if}
+    </div>
     <button class="x" onclick={close} aria-label="Close"><Icon icon="mdi:close" size="1.5em" /></button>
   </div>
 {:else if app.popup}
@@ -66,6 +75,12 @@
   .pop { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow: auto; background: rgba(22,26,38,.92); border: 1px solid rgba(255,255,255,.08); border-radius: 26px; padding: 24px; box-shadow: 0 30px 80px rgba(0,0,0,.5); animation: rise .22s cubic-bezier(.2,.9,.3,1.2); }
   .x { position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,.08); border: 0; color: inherit; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; z-index: 2; }
   .full { position: fixed; inset: 0; z-index: 900; background: #000; color: #fff; animation: fade .18s ease; }
+  .camera-content { position: absolute; inset: 0; display: flex; }
+  .live { flex: 1; position: relative; min-width: 0; min-height: 0; }
+  .event-image { flex: 0 0 min(30%, 420px); box-sizing: border-box; padding: 20px; align-self: center; color: #eee; font-size: 14px; }
+  .no-image { margin-top: 8px; opacity: .7; }
+  .event-image img { display: block; max-width: 100%; max-height: 50vh; object-fit: contain; margin-top: 8px; }
+  @media (max-width: 700px) { .camera-content.with-image { flex-direction: column; } .event-image { flex: 0 1 30%; align-self: center; min-height: 0; padding: 8px; } .event-image img { max-height: 22vh; } }
   .full .x { top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); width: 48px; height: 48px; background: rgba(0,0,0,.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .mapbox { position: relative; height: min(380px, 60dvh); border-radius: 16px; overflow: hidden; }
   h2 { margin: 0 0 14px; font-weight: 600; }

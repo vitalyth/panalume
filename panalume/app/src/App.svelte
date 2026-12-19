@@ -4,6 +4,7 @@
   import Popup from './components/Popup.svelte';
   import Screensaver from './components/Screensaver.svelte';
   import Banner from './components/Banner.svelte';
+  import './lib/camera-events.svelte.js';
   import HiddenCorner from './components/HiddenCorner.svelte';
   import Icon from './components/Icon.svelte';
   import DefaultPage from './components/DefaultPage.svelte';
