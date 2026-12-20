@@ -6,22 +6,26 @@
   import { cards } from '../lib/registry.js';
   import Camera from '../cards/Camera.svelte';
   import MapCard from '../cards/Map.svelte';
+  import { loadEventImage } from '../lib/event-image.js';
   let vw = $state(0), vh = $state(0);
   let imageSrc = $state('');
   let imageFailed = $state(false);
+  let imageFallback = $state(false);
   $effect(() => {
     const raw = app.popup?.eventCamera ? app.popup.image : '';
-    imageSrc = ''; imageFailed = false;
-    if (!raw) return;
+    const camera = app.popup?.eventCamera ? app.popup.camera : '';
+    imageSrc = ''; imageFailed = false; imageFallback = false;
+    if (!camera) return;
+    const fallback = () => { imageFallback = true; imageSrc = `ha/api/camera_proxy/${encodeURIComponent(camera)}?t=${Date.now()}`; };
+    if (!raw) { fallback(); return; }
     let host;
-    try { host = new URL(raw).hostname; } catch { imageFailed = true; return; }
+    try { host = new URL(raw).hostname; } catch { fallback(); return; }
     if (host !== 'prod-sight-safe-auth.wyze.com') { imageSrc = raw; return; }
     const controller = new AbortController();
     let blobUrl = '';
-    fetch('api/wyze-event-image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: raw }), signal: controller.signal })
-      .then((r) => { if (!r.ok) throw new Error('unavailable'); return r.blob(); })
+    loadEventImage(raw, { signal: controller.signal })
       .then((blob) => { if (!controller.signal.aborted) { blobUrl = URL.createObjectURL(blob); imageSrc = blobUrl; } })
-      .catch(() => { if (!controller.signal.aborted) imageFailed = true; });
+      .catch(() => { if (!controller.signal.aborted) fallback(); });
     return () => { controller.abort(); if (blobUrl) URL.revokeObjectURL(blobUrl); };
   });
   const close = () => (app.popup = null);
@@ -61,7 +65,7 @@
   <div class="full" role="dialog" aria-modal="true" bind:clientWidth={vw} bind:clientHeight={vh}>
     <div class="camera-content" class:with-image={!!app.popup.eventCamera}>
       <div class="live"><Camera props={{ entity: app.popup.camera, name: app.popup.name, mode: 'live', fit: 'contain', show_name: true, sound: true, zoom: true, full: true }} w={vw} h={vh} /></div>
-      {#if app.popup.eventCamera}<aside class="event-image"><div>Detection{#if app.popup.eventAt} · {new Date(app.popup.eventAt).toLocaleTimeString()}{/if}</div>{#if imageSrc}<img src={imageSrc} alt="Detection event" referrerpolicy="no-referrer" onerror={() => { imageSrc = ''; imageFailed = true; }} />{:else if app.popup.image && !imageFailed}<div class="no-image">Loading event image…</div>{:else}<div class="no-image">Event image unavailable</div>{/if}</aside>{/if}
+      {#if app.popup.eventCamera}<aside class="event-image"><div>{imageFallback ? 'Camera snapshot · may not show the event' : 'Detection'}{#if !imageFallback && app.popup.eventAt} · {new Date(app.popup.eventAt).toLocaleTimeString()}{/if}</div>{#if imageSrc}<img src={imageSrc} alt={imageFallback ? 'Camera snapshot' : 'Detection event'} referrerpolicy="no-referrer" onerror={() => { if (!imageFallback) { imageFallback = true; imageSrc = `ha/api/camera_proxy/${encodeURIComponent(app.popup.camera)}?t=${Date.now()}`; } else { imageSrc = ''; imageFailed = true; } }} />{:else if app.popup.image && !imageFailed}<div class="no-image">Loading event image…</div>{:else}<div class="no-image">Image unavailable</div>{/if}</aside>{/if}
     </div>
     <button class="x" onclick={close} aria-label="Close"><Icon icon="mdi:close" size="1.5em" /></button>
   </div>
