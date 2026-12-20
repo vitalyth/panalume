@@ -1,0 +1,15 @@
+name: panalume-custom
+services:
+  panalume:
+    build: ./panalume
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8099:8099"
+    environment:
+      HA_URL: ${HA_URL:?Set HA_URL in .env}
+      HA_TOKEN: ${HA_TOKEN:?Set HA_TOKEN in .env}
+      PANALUME_PASSWORD: ${PANALUME_PASSWORD:?Set PANALUME_PASSWORD in .env}
+    volumes:
+      - dashboard:/data
+volumes:
+  dashboard:

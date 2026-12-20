@@ -1,13 +1,13 @@
 # Panalume without Home Assistant OS (Home Assistant Container / Core): a
 # standalone image that talks to Home Assistant with a long-lived token.
-# Published as ghcr.io/leacho73/panalume. The app's own image (panalume/Dockerfile)
+# Build with docker build -t panalume-custom -f docker/Dockerfile . The app's own image (panalume/Dockerfile)
 # is the one Home Assistant's Supervisor builds; this one is separate so the two
 # can't affect each other.
 #
 #   docker run -d --name panalume -p 8099:8099 -v panalume:/data \
 #     -e HA_URL=http://homeassistant.local:8123 -e HA_TOKEN=<long-lived token> \
 #     -e PANALUME_PASSWORD=<a password for the dashboard> \
-#     ghcr.io/leacho73/panalume
+#     panalume-custom
 #
 # It won't start without PANALUME_PASSWORD: there's no Home Assistant login in
 # front of it, so the dashboard has its own. PANALUME_NO_LOGIN=1 runs it without
@@ -29,7 +29,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
 COPY --from=build /app/package.json ./
-LABEL org.opencontainers.image.source="https://github.com/leacho73/panalume" \
+LABEL org.opencontainers.image.source="https://github.com/vitalyth/panalume" \
       org.opencontainers.image.description="Panalume: a Home Assistant dashboard you design in the browser"
 VOLUME /data
 EXPOSE 8099

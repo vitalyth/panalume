@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.44.1-custom.1
+
+- Includes Selected lights, Camera with events, Wyze event images, Oven and configurable screensaver items with live previews.
+- Builds from the custom source tree for Home Assistant installations.
+
 ## 0.44.1
 
 - **NAS card** (thanks, [@JizzMann](https://github.com/JizzMann)). It now keeps its readings up to date by itself. In 0.44.0 it only showed them after opening the editor.

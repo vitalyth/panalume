@@ -1,6 +1,10 @@
-<p align="center"><img src="panalume/logo.png" alt="Panalume" width="250"></p>
+# Panalume Custom
 
-<p align="center"><a href="https://github.com/leacho73/panalume/releases"><img src="https://img.shields.io/github/v/release/leacho73/panalume?include_prereleases&label=beta&color=7aa2ff" alt="Latest beta"></a></p>
+**[התקנה במחשב חדש והעברת הדשבורד](portable/INSTALL-he.md)**
+
+This fork includes Selected lights, Camera with events, Wyze event images, Oven and the configurable screensaver. Run `sh package-custom.sh` on a development machine with Node 22, npm, Git and zip to create `dist/Panalume-Custom.zip`. Transfer that file to the new machine. Personal settings travel separately via **Layout → Export / Import**.
+
+<p align="center"><img src="panalume/logo.png" alt="Panalume" width="250"></p>
 
 <p align="center"><b>A glassy, fast, drag-and-drop dashboard for Home Assistant.</b><br>
 Put any card anywhere, make it any size, style it any way — and run it on a wall tablet, phone or desktop.</p>
@@ -127,12 +131,9 @@ Button / tile · Light (full, or button-style layouts, with effects) · Hue ligh
 
 ## Install
 
-> **Beta:** Panalume is in beta until 1.0: used every day, but expect changes. Please report problems and ideas in [Issues](https://github.com/leacho73/panalume/issues). Each update has [release notes](https://github.com/leacho73/panalume/releases).
+For a local installation, extract the ZIP and copy the entire `panalume` directory to Home Assistant’s `local_apps` folder. Refresh the app store and select **Panalume Custom** under **Local apps**. Start it and enable **Show in sidebar**.
 
-1. In Home Assistant go to **Settings → Apps → App Store → ⋮ → Repositories** and add  
-   `https://github.com/leacho73/panalume`
-2. Install **Panalume**, start it and turn on **Show in sidebar**.
-3. Open **Panalume** from the sidebar and press **E** to start building.
+For a repository installation, first ensure the custom commit is available on the fork's default branch. Use `https://github.com/vitalyth/panalume` in the app store. The app builds from the fork’s Dockerfile. Keep using the same installation method for updates.
 
 To have Home Assistant open straight on Panalume (in the app too), press **E**, then **Layout → Open Home Assistant on Panalume**.
 
@@ -155,12 +156,13 @@ e.g. `…/panalume?view=Upstairs&return=5&noedit&fit=screen&kiosk`
 If your Home Assistant runs in Docker or as Core, run Panalume as its own container. It needs three things: your Home Assistant address, a **long-lived access token** (your HA profile → **Security** → *Long-lived access tokens*), and a **password** for the dashboard itself, because there's no Home Assistant login in front of it.
 
 ```sh
+docker build -t panalume-custom -f docker/Dockerfile .
 docker run -d --name panalume --restart unless-stopped -p 8099:8099 \
   -v panalume:/data \
   -e HA_URL=http://homeassistant.local:8123 \
   -e HA_TOKEN=your-long-lived-token \
   -e PANALUME_PASSWORD=a-password-for-the-dashboard \
-  ghcr.io/leacho73/panalume
+  panalume-custom
 ```
 
 Or with Docker Compose:
@@ -168,7 +170,9 @@ Or with Docker Compose:
 ```yaml
 services:
   panalume:
-    image: ghcr.io/leacho73/panalume
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
     restart: unless-stopped
     ports: ["8099:8099"]
     volumes: [panalume:/data]
@@ -180,7 +184,7 @@ volumes:
   panalume:
 ```
 
-Then open `http://<that machine>:8099` and sign in. Each browser stays signed in (a wall tablet only needs it once); changing the password signs everyone out. Your dashboard is saved in the `/data` volume. Update with `docker pull ghcr.io/leacho73/panalume` and recreate the container; images are published for each release (64-bit PCs, and 64-bit and 32-bit Raspberry Pi).
+Then open `http://<that machine>:8099` and sign in. Each browser stays signed in (a wall tablet only needs it once); changing the password signs everyone out. Your dashboard is saved in the `/data` volume. Rebuild the image after updating the source and keep the same volume.
 
 - **Use a token from a non-admin user.** Make a Home Assistant user just for Panalume (not an administrator) and create the token from that user's profile. Panalume can then only do what that user can.
 - **Keep it on your own network.** Don't forward the port to the internet; use your usual VPN or remote access instead.

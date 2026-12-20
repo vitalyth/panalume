@@ -13,7 +13,13 @@ the script again. Use `git merge --abort` to cancel an unfinished merge.
 
 ## Home Assistant
 
-An upstream add-on update can replace the custom image. Back up the dashboard
+For a new installation, run `sh package-custom.sh` and follow the
+[installation guide](portable/INSTALL-he.md). The ZIP includes the built
+app and server. Back up the current dashboard separately with Layout → Export.
+For subsequent app updates, increment the custom version in
+`panalume/config.yaml` before packaging. Keep the same folder and slug.
+
+For older installations that replaced the upstream image in place, an upstream update can replace the custom image. Back up the dashboard
 configuration before updating. Verify that the version in `panalume/config.yaml`
 matches the installed add-on before building and deploying a replacement image.
 
