@@ -22,6 +22,7 @@
   import { reloadFromServer, startView, shownViews, viewOn, viewName, sidebarOn } from './lib/config.svelte.js';
   import { t } from './lib/tpl.js';
   import { swipeViews } from './lib/swipe.js';
+  import { screensaverEntityIds } from './lib/screensaver-layout.js';
   // Swipe between views (#223), where this device's layout turns it on.
   $effect(() => swipeViews(() => {
     const L = app.config?.layouts?.[app.device] || {};
@@ -60,6 +61,8 @@
       else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x);
     };
     walk(app.config.cards);
+    // A screensaver-only entity is not necessarily referenced by any card.
+    for (const id of screensaverEntityIds(app.config.layouts?.[app.device])) ids.add(id);
     // Extra entities a card reads without having them as settings (meta.watch).
     for (const c of Object.values(app.config.cards)) for (const id of cardTypes[c.type]?.meta.watch?.(c.props || {}) || []) ids.add(id);
     // Cards on the myenergi hub's combined charging sensor show the device's own

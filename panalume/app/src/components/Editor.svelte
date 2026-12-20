@@ -3,6 +3,8 @@
   import Icon from './Icon.svelte';
   import Field from './Field.svelte';
   import DefaultPage from './DefaultPage.svelte';
+  import ScreensaverItemsEditor from './ScreensaverItemsEditor.svelte';
+  import { showScreensaverClock } from '../lib/screensaver-layout.js';
   import { screenName, setScreenName } from '../lib/notify.svelte.js';
   import { cards, categories } from '../lib/registry.js';
   import {
@@ -481,8 +483,9 @@
         <Field obj={app.config.layouts[app.device]} f={{ key: 'fill_bottom', label: 'Use the screen right down to the bottom edge', type: 'bool', hint: 'For a wall iPad: cards go under the home bar line instead of stopping short of it. Leave off if you tap cards at the very bottom of the screen.' }} />
         <Field obj={app.config.layouts[app.device]} f={{ key: 'saver_mins', label: 'Screensaver after (minutes without a touch, blank = never)', type: 'number', hint: 'A dim clock, or your photos, until the screen is tapped. ?saver=10 in the address does the same.' }} />
         {#if Number(app.config.layouts[app.device].saver_mins) > 0}
-          <Field obj={app.config.layouts[app.device]} f={{ key: 'saver_photos', label: 'Screensaver photos (optional)', type: 'media-folder', hint: 'A folder or album from Home Assistant\'s media. Blank for just the clock.' }} />
-          {#if app.config.layouts[app.device].saver_photos}<Field obj={app.config.layouts[app.device]} f={{ key: 'saver_no_clock', label: 'Photos only (no clock over them)', type: 'bool' }} />{/if}
+          <Field obj={{ show: showScreensaverClock(app.config.layouts[app.device]) }} f={{ key: 'show', label: 'Show floating clock', type: 'bool' }} onset={(v) => { app.config.layouts[app.device].saver_show_clock = v; changed(); }} />
+          <ScreensaverItemsEditor layout={app.config.layouts[app.device]} />
+          <Field obj={app.config.layouts[app.device]} f={{ key: 'saver_photos', label: 'Screensaver photos (optional)', type: 'media-folder', hint: 'A folder or album from Home Assistant\'s media. Leave blank for a black background.' }} />
         {/if}
       </div>
       <DefaultPage admin={app.canEdit} />
