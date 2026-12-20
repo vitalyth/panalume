@@ -25,6 +25,7 @@
   import { stateWord, attrWord } from '../lib/i18n.svelte.js';
   import { name, domain, formatNumber, targetTemp, targetData } from '../lib/entity.js';
   import { callService } from '../lib/ha.svelte.js';
+  import { climateColor, MODE_COLORS as MODE_COLOR } from '../lib/climate-color.js';
   let { props, w = 300, h = 340 } = $props();
   const show = (k) => !props.hide?.[k] && (k !== 'modes' || props.show_modes !== false);
   const e = $derived(ent(props.entity));
@@ -41,9 +42,7 @@
   const action = $derived(a.hvac_action || (d === 'water_heater' ? (e?.state !== 'off' ? 'idle' : 'off') : off ? 'off' : 'idle'));
   const modes = $derived(d === 'water_heater' ? a.operation_list || [] : a.hvac_modes || []);
 
-  const COLORS = { heating: '#ff8a4c', preheating: '#ff8a4c', cooling: '#4fb4ff', drying: '#ffc861', fan: '#5bd88f', idle: '#7aa2ff', off: '#8a94a8' };
-  const MODE_COLOR = { heat: '#ff8a4c', cool: '#4fb4ff', heat_cool: '#b48cff', auto: '#5bd88f', dry: '#ffc861', fan_only: '#5bd88f', off: '#8a94a8' };
-  const color = $derived(COLORS[action] && action !== 'idle' ? COLORS[action] : MODE_COLOR[mode] || '#7aa2ff');
+  const color = $derived(climateColor(action, mode));
   const MODE = { off: ['mdi:power', 'Off'], heat: ['mdi:fire', 'Heat'], cool: ['mdi:snowflake', 'Cool'], auto: ['mdi:thermostat-auto', 'Auto'], heat_cool: ['mdi:sun-snowflake-variant', 'Heat/Cool'], dry: ['mdi:water-percent', 'Dry'], fan_only: ['mdi:fan', 'Fan'], eco: ['mdi:leaf', 'Eco'], heat_pump: ['mdi:heat-pump', 'Heat pump'], electric: ['mdi:flash', 'Electric'], performance: ['mdi:rocket-launch', 'Boost'], high_demand: ['mdi:rocket-launch', 'High demand'], gas: ['mdi:fire', 'Gas'] };
   const ACTION = { heating: ['mdi:fire', 'Heating'], preheating: ['mdi:fire', 'Pre-heating'], cooling: ['mdi:snowflake', 'Cooling'], drying: ['mdi:water-percent', 'Drying'], fan: ['mdi:fan', 'Fan'], idle: ['mdi:pause-circle-outline', 'Idle'], off: ['mdi:power', 'Off'] };
   const label = (m) => stateWord('climate', null, m) || MODE[m]?.[1] || m.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());

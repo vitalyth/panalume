@@ -13,7 +13,7 @@ export function saverStatus(entities, connected) {
   const openDoorNames = [...new Map(openDoors.map(e => { const name = doorName(e); return [name.toLocaleLowerCase(), name]; })).values()];
   const open = openDoors.length > 0;
   const doorStatus = !connected || !doors.length ? 'unknown' : open ? 'open' : doors.every(known) ? 'closed' : 'unknown';
-  const climates = connected ? all.filter(e => e.entity_id?.startsWith('climate.') && ['heating', 'cooling', 'drying', 'fan'].includes(e.attributes?.hvac_action)) : [];
+  const climates = connected ? all.filter(e => e.entity_id?.startsWith('climate.') && ['heating', 'preheating', 'cooling', 'drying', 'fan'].includes(e.attributes?.hvac_action)) : [];
   const frontLock = all.find(e => e.entity_id === 'lock.front_door');
   const frontSensor = doors.some(e => /front_door/i.test(e.entity_id));
   const garageOnly = doors.length > 0 && doors.every(e => ['garage', 'garage_door'].includes(e.attributes?.device_class));

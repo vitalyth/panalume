@@ -11,6 +11,7 @@
   import Icon from './Icon.svelte';
   import { states, conn } from '../lib/ha.svelte.js';
   import { saverStatus } from '../lib/saver-status.js';
+  import { climateColor } from '../lib/climate-color.js';
   const status = $derived(saverStatus(states.values(), conn.connected));
 
   const saverParam = Number(param('saver'));
@@ -67,7 +68,7 @@
     {#if status.climates.length}
       <div class="thermostats" aria-label="Active thermostats">
         {#each status.climates as climate (climate.entity_id)}
-          <div class="dial" class:cooling={climate.attributes.hvac_action === 'cooling'} title={climate.attributes.friendly_name || 'Thermostat'}>
+          <div class="dial" style:--climate-color={climateColor(climate.attributes.hvac_action, climate.state)} title={climate.attributes.friendly_name || 'Thermostat'}>
             <span class="dial-action">{climate.attributes.hvac_action}</span>
             <span class="dial-temp">{climate.attributes.temperature ?? climate.attributes.current_temperature ?? '—'}°</span>
             {#if climate.attributes.current_temperature != null}<span class="dial-current">Now {climate.attributes.current_temperature}°</span>{/if}
@@ -106,8 +107,7 @@
   .clock-area { position: absolute; inset: 0; overflow: hidden; }
   .clock-area.with-thermostats { top: calc(clamp(72px, 12vmin, 130px) + 24px); }
   .thermostats { position: absolute; top: 12px; right: 12px; max-width: calc(100% - 24px); display: flex; gap: 8px; overflow: auto; pointer-events: none; }
-  .dial { box-sizing: border-box; flex: none; width: clamp(72px, 12vmin, 130px); aspect-ratio: 1; border: 3px solid rgba(255,145,76,.65); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ffab79; background: rgba(28,16,11,.72); }
-  .dial.cooling { color: #88c8ff; border-color: rgba(116,192,255,.7); background: rgba(10,22,32,.72); }
+  .dial { box-sizing: border-box; flex: none; width: clamp(72px, 12vmin, 130px); aspect-ratio: 1; border: 3px solid color-mix(in srgb, var(--climate-color) 70%, transparent); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--climate-color); background: color-mix(in srgb, var(--climate-color) 12%, #101218); }
   .dial-action { font-size: clamp(9px, 1vmin, 12px); text-transform: uppercase; letter-spacing: .04em; }
   .dial-temp { font-size: clamp(23px, 4vmin, 42px); line-height: 1.1; font-weight: 400; }
   .dial-current { font-size: clamp(9px, 1vmin, 12px); color: rgba(255,255,255,.7); }
