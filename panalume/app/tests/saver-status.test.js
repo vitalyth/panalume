@@ -20,3 +20,17 @@ test('shows only actively running thermostats', () => {
  assert.deepEqual(saverStatus(all,true).climates.map(x=>x.entity_id),['climate.b']);
  assert.equal(saverStatus(all,false).climates.length,0);
 });
+test('identifies open doors, deduplicates garage entities, and reports unknown sensors', () => {
+ const all = [
+  e('binary_sensor.garage','on',{device_class:'garage_door',friendly_name:'Garage Door Door open'}),
+  e('cover.garage','open',{device_class:'garage',friendly_name:'Garage Door Garage door'}),
+  e('binary_sensor.fridge','on',{device_class:'door',friendly_name:'Kitchen Refrigerator Door'}),
+  e('binary_sensor.entry','unavailable',{device_class:'door',friendly_name:'Entry'})
+ ];
+ const status = saverStatus(all,true);
+ assert.deepEqual(status.openDoorNames,['Garage Door','Kitchen Refrigerator Door']);
+ assert.equal(status.doorsUnknown,true);
+ assert.equal(status.doorStatus,'open');
+ assert.deepEqual(saverStatus(all,false).openDoorNames,[]);
+ assert.equal(saverStatus(all,false).doorStatus,'unknown');
+});

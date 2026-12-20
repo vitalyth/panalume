@@ -86,7 +86,14 @@
           {#if status.frontLockState}
             <span class:alert={status.frontLockState === 'unlocked'}><Icon icon={status.frontLockState === 'unlocked' ? 'mdi:lock-open-variant-outline' : 'mdi:lock-outline'} size="1.1em" /> Front door: {status.frontLockState === 'unlocked' ? 'Unlocked' : status.frontLockState === 'locked' ? 'Locked' : 'Lock status unknown'}</span>
           {/if}
-          <span class:alert={status.doorStatus === 'open'}><Icon icon="mdi:door" size="1.1em" /> {status.doorStatus === 'open' ? (status.garageOnly ? 'Garage door open' : 'Door open') : status.doorStatus === 'closed' ? (status.garageOnly ? 'Garage door closed' : 'Monitored doors closed') : 'Door status unknown'}</span>
+          {#if status.doorStatus === 'open'}
+            {#each status.openDoorNames as door, i (door)}
+              <span class="open-door" style:--door-color={['#ff9a82', '#ffd174', '#83d5ff', '#c5a8ff'][i % 4]}><Icon icon="mdi:door-open" size="1.1em" /> {door}: Open</span>
+            {/each}
+            {#if status.doorsUnknown}<span><Icon icon="mdi:help-circle-outline" size="1.1em" /> Some doors unknown</span>{/if}
+          {:else}
+            <span class:doors-closed={status.doorStatus === 'closed'}><Icon icon="mdi:door" size="1.1em" /> {status.doorStatus === 'closed' ? (status.garageOnly ? 'Garage door closed' : 'Monitored doors closed') : 'Door status unknown'}</span>
+          {/if}
         </div>
       </div>
     </div>
@@ -114,6 +121,7 @@
   .status { display: flex; flex-wrap: wrap; justify-content: center; gap: .45em 1em; margin-top: 16px; font-size: clamp(12px, 1.25vw, 18px); }
   .status span { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
   .status .active { color: #ffc861; } .status .alert { color: #ff8a72; }
+  .status .open-door { color: var(--door-color); } .status .doors-closed { color: #85dba7; }
   .photos .status { justify-content: flex-end; }
   @keyframes fade { from { opacity: 0; } }
 </style>
