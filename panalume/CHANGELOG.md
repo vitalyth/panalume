@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.44.1-custom.2
+
+- Screensaver items have labeled Edit and Delete buttons. Deleting an item asks for confirmation.
+
 ## 0.44.1-custom.1
 
 - Includes Selected lights, Camera with events, Wyze event images, Oven and configurable screensaver items with live previews.

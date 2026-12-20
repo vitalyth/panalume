@@ -42,7 +42,9 @@
     }
     changed();
   }
-  function remove(index) {
+  function remove(index, title) {
+    if (!confirm(`Delete “${title}” from the screensaver?`)) return;
+    if (expanded === layout.saver_items[index].id) expanded = null;
     layout.saver_items.splice(index, 1);
     changed();
   }
@@ -203,12 +205,21 @@
               </div>
             {/if}
           {/if}
-          <div class="actions">
-            <button type="button" class="remove" onclick={() => remove(i)}>Remove item</button>
-            {#if item.ref}<button type="button" onclick={() => (expanded = null)}>Done</button>{/if}
-          </div>
         </div>
       {/if}
+      <div class="item-actions">
+        {#if item.ref}
+          <button type="button" class="edit" aria-expanded={open} aria-label={`${open ? 'Done editing' : 'Edit'} ${title}`}
+            onclick={() => (expanded = open ? null : item.id)}>
+            <Icon icon={open ? 'mdi:check' : 'mdi:pencil-outline'} size="19px" />
+            {open ? 'Done' : 'Edit'}
+          </button>
+        {/if}
+        <button type="button" class="remove" aria-label={`Delete ${title} from screensaver`} onclick={() => remove(i, title)}>
+          <Icon icon="mdi:delete-outline" size="20px" />
+          Delete
+        </button>
+      </div>
     </div>
   {/each}
   {#if adding}
@@ -318,8 +329,30 @@
     padding: 10px 12px;
     background: rgba(255, 255, 255, 0.08);
   }
-  .actions .remove {
-    color: #ff9c91;
-    background: none;
+  .item-actions {
+    display: flex;
+    gap: 8px;
+    padding: 0 12px 12px;
+  }
+  .item-actions button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .edit {
+    color: #a9ceff;
+    background: rgba(102, 166, 255, 0.14);
+  }
+  .remove {
+    color: #ffaaa5;
+    background: rgba(255, 110, 105, 0.11);
+  }
+  .item-actions button:hover {
+    filter: brightness(1.2);
   }
 </style>
