@@ -1,0 +1,3 @@
+FROM local/panalume-stock:0.44.1
+COPY dist/ /app/dist/
+COPY server/ /app/server/
